@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>archyvaidow — EAIS Archive Downloader</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5c667a;
+      --border: #dfe4ee;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+      --pill-bg: #eef2ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141c;
+        --card: #18202b;
+        --text: #edf2f7;
+        --muted: #9aa7bd;
+        --border: #2a3444;
+        --accent: #3b82f6;
+        --accent-hover: #60a5fa;
+        --ok: #4ade80;
+        --warn: #fbbf24;
+        --err: #f87171;
+        --pill-bg: #1e293b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 12px 12px 48px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+    header h1 { font-size: 1.35rem; margin: 4px 0; }
+    header p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="number"], input[type="password"], input[type="search"], select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    button, .btn-link {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--pill-bg);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 580px) {
+      .row-2 { grid-template-columns: 1fr 1fr; }
+      .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+      .row-inline { grid-template-columns: 1fr auto; align-items: end; }
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+    .meta-grid b { display: block; font-size: 0.78rem; color: var(--muted); }
+    .status {
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .status.error { color: var(--err); border-color: var(--err); }
+    .status.ok { color: var(--ok); border-color: var(--ok); }
+    progress { width: 100%; height: 12px; accent-color: var(--accent); }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      font-size: 0.9rem;
+    }
+    .check-row input { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; }
+    .preview-box {
+      display: grid;
+      gap: 8px;
+      justify-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 380px;
+      border-radius: 6px;
+      object-fit: contain;
+    }
+    .table-wrap {
+      max-height: 320px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { position: sticky; top: 0; background: var(--card); z-index: 1; }
+    td input {
+      min-height: 34px !important;
+      padding: 4px 8px !important;
+      width: 78px !important;
+      font-size: 0.88rem !important;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+    }
+    .badge.idx { border-color: var(--warn); color: var(--warn); }
+    .mini-btn { min-height: 32px; padding: 4px 10px; font-size: 0.8rem; }
+    details summary { cursor: pointer; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>archyvaidow — EAIS Archive Downloader</h1>
+      <p>Full-resolution PDF downloader, spread splitter &amp; multilingual genealogy helper for <code>eais.archyvai.lt</code>.</p>
+    </header>
+
+    <!-- Step 1: Document Lookup -->
+    <section class="card">
+      <h2>1. Open EAIS Document</h2>
+      <div class="row row-inline">
+        <div>
+          <label for="urlInput">EAIS URL or Inventory ID</label>
+          <input id="urlInput" type="text" inputmode="url"
+                 placeholder="https://eais.archyvai.lt/repo-ext/view/266600747"
+                 value="https://eais.archyvai.lt/repo-ext/view/266600747" />
+        </div>
+        <button id="inspectBtn" class="btn-primary" type="button">Load Document</button>
+      </div>
+      <div id="inspectStatus" class="status hidden"></div>
+      <div id="docInfo" class="hidden">
+        <div class="meta-grid">
+          <div><b>Title</b><span id="metaTitle">—</span></div>
+          <div><b>Reference</b><span id="metaRef">—</span></div>
+          <div><b>EAIS Scans</b><span id="metaPages">—</span></div>
+          <div><b>Declared Leaves</b><span id="metaDeclared">—</span></div>
+          <div><b>Max Resolution</b><span id="metaRes">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Page Selection & Preview -->
+    <section id="stepPages" class="card hidden">
+      <h2>2. Choose Pages &amp; Preview</h2>
+      <div class="chips" role="group" aria-label="Page presets">
+        <button type="button" class="chip active" data-preset="all">All Pages</button>
+        <button type="button" class="chip" data-preset="single">Single Page</button>
+        <button type="button" class="chip" data-preset="range">Range (e.g. 1-20)</button>
+      </div>
+      <div class="row row-2">
+        <div>
+          <label for="pagesInput">EAIS Pages (<code>all</code>, <code>5</code>, <code>10-25</code>, <code>1,5,10-15</code>)</label>
+          <input id="pagesInput" type="text" value="all" placeholder="e.g. 1-10 or 5" />
+        </div>
+        <div>
+          <label for="previewNum">Quick Preview (EAIS Scan #)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="previewNum" type="number" min="1" value="1" />
+            <button id="previewBtn" class="btn-secondary" type="button">Preview</button>
+          </div>
+        </div>
+      </div>
+      <div id="previewBox" class="preview-box hidden">
+        <img id="previewImg" alt="EAIS page preview" />
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center;">
+          <button id="prevThumbBtn" class="btn-secondary mini-btn" type="button">← Prev</button>
+          <span id="previewCaption" style="font-size:0.88rem;"></span>
+          <button id="nextThumbBtn" class="btn-secondary mini-btn" type="button">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Book Page Number Alignment -->
+    <section id="stepOcr" class="card hidden">
+      <h2>3. Book Page Numbers (EAIS vs Physical Book)</h2>
+      <div class="row row-2">
+        <div>
+          <label for="ocrRangeInput">Pages to scan for book numbers</label>
+          <input id="ocrRangeInput" type="text" value="1-15" placeholder="e.g. 1-20 or all" />
+        </div>
+        <div>
+          <label for="offsetInput">Quick Manual Offset (Book = EAIS − N)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="offsetInput" type="number" placeholder="e.g. 2" title="If EAIS 5 is Book 3, enter 2" />
+            <button id="applyOffsetBtn" class="btn-secondary" type="button" style="white-space:nowrap;">Apply</button>
+          </div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Gemini API Key (saved only in browser — unlocks OCR + 3-language handwriting search)</summary>
+        <div style="margin-top:8px;">
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </div>
+      </details>
+
+      <div class="row row-2">
+        <button id="runOcrBtn" class="btn-secondary" type="button">Detect Corner Page #s (OCR)</button>
+        <div style="display:flex; gap:8px;">
+          <input id="bookRangeInput" type="text" placeholder="Book range e.g. 3-10" />
+          <button id="selectByBookBtn" class="btn-secondary" type="button" style="white-space:nowrap;">Use Range</button>
+        </div>
+      </div>
+      <div id="ocrStatus" class="status hidden"></div>
+      <progress id="ocrProgress" class="hidden" max="100" value="0"></progress>
+
+      <div id="mappingPanel" class="hidden">
+        <div class="table-wrap" style="max-height:220px;">
+          <table>
+            <thead><tr><th>EAIS</th><th>Book Page #</th><th>Source</th></tr></thead>
+            <tbody id="mappingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 4: Genealogy AI Indexer (Latin / Polish / Pre-1918 Russian) -->
+    <section id="stepGenealogy" class="card hidden">
+      <h2>4. Genealogy Search &amp; Indexer (Latin / Polish / Russian)</h2>
+      <p style="margin:0; font-size:0.86rem; color:var(--muted);">
+        Scan selected pages to detect <b>Years</b>, <b>Villages</b>, <b>Surnames</b>, and bound <b>Alphabetical Indexes</b> (<i>Skorowidz / Указатель</i>). Adds searchable text &amp; village/year bookmarks into the PDF.
+      </p>
+
+      <div class="row row-3">
+        <div>
+          <label for="genRangeInput">Pages to index</label>
+          <input id="genRangeInput" type="text" value="1-15" placeholder="e.g. 1-20 or all" />
+        </div>
+        <div>
+          <label for="genSampleSelect">Sampling (Saves Quota)</label>
+          <select id="genSampleSelect">
+            <option value="1">Every page (full scan)</option>
+            <option value="5">Every 5th page (5× fewer calls)</option>
+            <option value="10">Every 10th page (10× fewer calls)</option>
+            <option value="20">Every 20th page (Year scout)</option>
+          </select>
+        </div>
+        <div>
+          <label for="genModeSelect">Scan Mode</label>
+          <select id="genModeSelect">
+            <option value="overview">Page Overview (6p/call — Fast)</option>
+            <option value="detailed">Deep Entry Index (3p/call — All names)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div>
+          <label for="genProviderSelect">AI Provider (Cloud Free Tiers)</label>
+          <select id="genProviderSelect">
+            <option value="gemini">Google Gemini / Gemma 3 (aistudio.google.com)</option>
+            <option value="groq">Groq Cloud (Free Tier — Llama 4 Scout / Maverick)</option>
+            <option value="mistral">Mistral Studio (Free Tier — Mistral Small / Pixtral)</option>
+            <option value="nvidia">NVIDIA NIM (Free Dev — Qwen 2.5 VL 72B)</option>
+            <option value="openrouter">OpenRouter (:free Vision Models)</option>
+            <option value="openai_compat">Custom OpenAI-Compatible Endpoint</option>
+            <option value="ollama">Local Ollama (Uses PC RAM/GPU)</option>
+          </select>
+        </div>
+        <div>
+          <label for="genBatchSelect">Pages per API Call</label>
+          <select id="genBatchSelect">
+            <option value="1">1 page/call (Highest accuracy, never skips)</option>
+            <option value="2" selected>2 pages/call (Best balance for free tiers)</option>
+            <option value="4">4 pages/call (Saves Gemini quota)</option>
+            <option value="6">6 pages/call (Max quota savings)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div>
+          <label for="genModelSelect">AI Model <button id="refreshModelsBtn" type="button" class="btn-secondary mini-btn" style="margin-left:6px;">Refresh</button></label>
+          <select id="genModelSelect"></select>
+        </div>
+        <div id="providerKeyWrap">
+          <label for="providerKeyInput" id="providerKeyLabel">Provider API Key (saved per provider in browser)</label>
+          <input id="providerKeyInput" type="password" placeholder="Paste API key for selected provider..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="customEndpointWrap" class="row row-2 hidden">
+        <div>
+          <label for="altBaseUrlInput">Endpoint Base URL</label>
+          <input id="altBaseUrlInput" type="text" placeholder="https://api.example.com/v1" />
+        </div>
+        <div>
+          <label for="altModelInput">Custom Model ID (overrides dropdown if set)</label>
+          <input id="altModelInput" type="text" placeholder="Leave blank to use dropdown above" />
+        </div>
+      </div>
+
+      <label class="check-row">
+        <input id="forceRescanCheck" type="checkbox" />
+        <span>Force re-scan (ignore previously cached pages for this book)</span>
+      </label>
+
+      <p style="margin:0; font-size:0.8rem; color:var(--muted);">
+        Results cache automatically after each batch so interrupted runs resume cleanly. Use <b>Pages per API Call = 1 or 2</b> for dense pre-1918 Russian/Latin cursive.
+      </p>
+
+      <button id="runGenBtn" class="btn-secondary" type="button">Scan &amp; Index Selected Pages</button>
+      <div id="genStatus" class="status hidden"></div>
+      <progress id="genProgress" class="hidden" max="100" value="0"></progress>
+
+      <div id="genResultsPanel" class="hidden" style="display:grid; gap:10px;">
+        <div class="row row-2">
+          <input id="genFilterInput" type="search" placeholder="Search surname, village, or year (fuzzy)..." />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="genYearFilter" style="flex:1; min-width:110px;"><option value="">All Years</option></select>
+            <button id="genSelectMatchBtn" class="btn-secondary" type="button" style="white-space:nowrap;">Use Matches</button>
+            <button id="genExportCsvBtn" class="btn-secondary" type="button" style="white-space:nowrap;">CSV</button>
+            <button id="genExportTxtBtn" class="btn-secondary" type="button" style="white-space:nowrap;">Name List</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="genTableHead"></thead>
+            <tbody id="genTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 5: Image Prep & Download -->
+    <section id="stepBuild" class="card hidden">
+      <h2>5. Enhance &amp; Download</h2>
+      <div class="row row-2">
+        <div>
+          <label for="formatSelect">Output Format</label>
+          <select id="formatSelect">
+            <option value="pdf">Merged PDF (Maximum Resolution)</option>
+            <option value="index_pdf">Generated Name Index Only (PDF)</option>
+            <option value="jpg">Single Full-Resolution JPG (1 page only)</option>
+          </select>
+        </div>
+        <div>
+          <label for="splitSelect">Split 2-Page Book Spreads</label>
+          <select id="splitSelect">
+            <option value="off">Off (keep original wide scans)</option>
+            <option value="auto">Auto-detect 2-page spreads (v/r)</option>
+            <option value="always">Always split left/right pages</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <label class="check-row">
+          <input id="cropCheck" type="checkbox" checked />
+          <span>Auto-crop black scanner borders</span>
+        </label>
+        <label class="check-row">
+          <input id="enhanceCheck" type="checkbox" />
+          <span>Boost faded ink contrast</span>
+        </label>
+      </div>
+      <label class="check-row">
+        <input id="prependIndexCheck" type="checkbox" checked />
+        <span>Prepend clickable Alphabetical Name Index page(s) when scanned in Step 4</span>
+      </label>
+      <label class="check-row">
+        <input id="stampCheck" type="checkbox" checked />
+        <span>Stamp <code>Book p. X | EAIS Y</code> badge on PDF margin (PageLabels &amp; Bookmarks always included)</span>
+      </label>
+
+      <button id="buildBtn" class="btn-primary" type="button">Build &amp; Download</button>
+      <div id="buildStatus" class="status hidden"></div>
+      <progress id="buildProgress" class="hidden" max="100" value="0"></progress>
+      <a id="downloadLink" class="btn-link btn-primary hidden" download>Download File</a>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      doc: null,
+      bookLabels: {},
+      outlineNotes: {},
+      searchableText: {},
+      genMode: "overview",
+      genRows: [],
+      genFilteredPages: [],
+      previewPage: 1,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const PROVIDER_PRESETS = {
+      gemini: {
+        keyName: "Gemini API Key (AIza...)",
+        baseUrl: "",
+        models: [
+          { id: "gemini-3-flash-preview", label: "Gemini 3 Flash Preview (Best speed + cursive)" },
+          { id: "gemma-3-27b-it", label: "Gemma 3 27B [High Free Quota]" },
+          { id: "gemini-3.1-pro-preview", label: "Gemini 3.1 Pro Preview (Hardest cursive)" },
+          { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash" },
+        ],
+      },
+      groq: {
+        keyName: "Groq API Key (gsk_...)",
+        baseUrl: "https://api.groq.com/openai/v1",
+        models: [
+          { id: "meta-llama/llama-4-maverick-17b-128e-instruct", label: "Llama 4 Maverick 17B (Best Groq Vision)" },
+          { id: "meta-llama/llama-4-scout-17b-16e-instruct", label: "Llama 4 Scout 17B (Fast Groq Vision)" },
+        ],
+      },
+      mistral: {
+        keyName: "Mistral API Key",
+        baseUrl: "https://api.mistral.ai/v1",
+        models: [
+          { id: "mistral-small-latest", label: "Mistral Small Latest (Multimodal)" },
+          { id: "mistral-medium-latest", label: "Mistral Medium Latest (Multimodal)" },
+          { id: "pixtral-12b-2409", label: "Pixtral 12B" },
+        ],
+      },
+      nvidia: {
+        keyName: "NVIDIA NIM API Key (nvapi-...)",
+        baseUrl: "https://integrate.api.nvidia.com/v1",
+        models: [
+          { id: "qwen/qwen2.5-vl-72b-instruct", label: "Qwen 2.5 VL 72B Instruct (Free Dev)" },
+          { id: "meta/llama-4-maverick-17b-128e-instruct", label: "Llama 4 Maverick 17B" },
+        ],
+      },
+      openrouter: {
+        keyName: "OpenRouter API Key (sk-or-...)",
+        baseUrl: "https://openrouter.ai/api/v1",
+        models: [
+          { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B (:free)" },
+          { id: "google/gemma-4-26b-a4b-it:free", label: "Gemma 4 26B A4B (:free)" },
+          { id: "nvidia/nemotron-3.5-super-vl:free", label: "NVIDIA Nemotron 3.5 Super VL (:free)" },
+          { id: "openrouter/free", label: "OpenRouter Auto Free Router" },
+        ],
+      },
+      openai_compat: {
+        keyName: "Provider API Key",
+        baseUrl: "",
+        models: [],
+      },
+      ollama: {
+        keyName: "No key needed (local)",
+        baseUrl: "http://localhost:11434",
+        models: [
+          { id: "qwen3-vl:8b-instruct", label: "qwen3-vl:8b-instruct" },
+          { id: "qwen3-vl:4b-instruct", label: "qwen3-vl:4b-instruct" },
+          { id: "qwen2.5vl:7b", label: "qwen2.5vl:7b" },
+        ],
+      },
+    };
+
+    function applyProviderUI() {
+      const p = $("genProviderSelect").value;
+      const cfg = PROVIDER_PRESETS[p];
+      $("providerKeyLabel").textContent = cfg.keyName;
+      $("providerKeyInput").value =
+        p === "gemini"
+          ? localStorage.getItem("eais_gemini_key") || ""
+          : localStorage.getItem("eais_key_" + p) || "";
+
+      const sel = $("genModelSelect");
+      sel.innerHTML = "";
+      for (const m of cfg.models) {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m.label;
+        sel.appendChild(opt);
+      }
+
+      if (p === "openai_compat" || p === "ollama") {
+        $("customEndpointWrap").classList.remove("hidden");
+        $("altBaseUrlInput").value = localStorage.getItem("eais_url_" + p) || cfg.baseUrl;
+        $("altModelInput").value = "";
+      } else {
+        $("customEndpointWrap").classList.add("hidden");
+        $("altBaseUrlInput").value = cfg.baseUrl;
+        $("altModelInput").value = "";
+      }
+      $("providerKeyWrap").classList.toggle("hidden", p === "ollama");
+    }
+
+    $("geminiKeyInput").value = localStorage.getItem("eais_gemini_key") || "";
+    $("geminiKeyInput").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      localStorage.setItem("eais_gemini_key", val);
+      if ($("genProviderSelect").value === "gemini") $("providerKeyInput").value = val;
+    });
+
+    $("providerKeyInput").addEventListener("input", (e) => {
+      const p = $("genProviderSelect").value;
+      const val = e.target.value.trim();
+      if (p === "gemini") {
+        localStorage.setItem("eais_gemini_key", val);
+        $("geminiKeyInput").value = val;
+      } else {
+        localStorage.setItem("eais_key_" + p, val);
+      }
+    });
+
+    $("altBaseUrlInput").addEventListener("input", (e) => {
+      const p = $("genProviderSelect").value;
+      localStorage.setItem("eais_url_" + p, e.target.value.trim());
+    });
+
+    async function refreshProviderModels(silent = false) {
+      const p = $("genProviderSelect").value;
+      const key = $("providerKeyInput").value.trim();
+      const baseUrl = $("altBaseUrlInput").value.trim();
+      if (p === "ollama") return;
+      if (!key) {
+        if (!silent) showStatus($("genStatus"), `Enter your ${p} API key first.`, "error");
+        return;
+      }
+      try {
+        const res = await fetch("/api/provider/models", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: p, api_key: key, base_url: baseUrl }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to fetch models");
+        if (data.models && data.models.length) {
+          const sel = $("genModelSelect");
+          const prev = sel.value;
+          sel.innerHTML = "";
+          for (const m of data.models) {
+            const opt = document.createElement("option");
+            opt.value = m.id;
+            opt.textContent = m.label;
+            sel.appendChild(opt);
+          }
+          if (data.models.some((m) => m.id === prev)) sel.value = prev;
+          if (!silent) showStatus($("genStatus"), `Loaded ${data.models.length} active ${p} model(s).`, "ok");
+        }
+      } catch (err) {
+        if (!silent) showStatus($("genStatus"), err.message, "error");
+      }
+    }
+
+    $("genProviderSelect").addEventListener("change", applyProviderUI);
+    $("refreshModelsBtn").addEventListener("click", () => refreshProviderModels(false));
+    applyProviderUI();
+    if ($("providerKeyInput").value.trim()) refreshProviderModels(true);
+
+    function showStatus(el, msg, kind = "") {
+      el.textContent = msg;
+      el.className = "status" + (kind ? ` ${kind}` : "");
+      el.classList.remove("hidden");
+    }
+
+    function normalizeSearch(s) {
+      return (s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/ł/g, "l")
+        .replace(/sz/g, "s")
+        .replace(/cz/g, "c")
+        .replace(/rz/g, "r")
+        .replace(/w/g, "v")
+        .replace(/y|j/g, "i");
+    }
+
+    async function pollJob(jobId, progressEl, statusEl) {
+      progressEl.classList.remove("hidden");
+      while (true) {
+        const res = await fetch(`/api/jobs/${jobId}`);
+        const job = await res.json();
+        if (!res.ok) throw new Error(job.error || "Job polling failed");
+        const total = Math.max(1, job.total || 1);
+        progressEl.value = Math.round(((job.completed || 0) / total) * 100);
+        showStatus(statusEl, job.message || "Working...");
+        if (job.status === "done") {
+          progressEl.value = 100;
+          return job;
+        }
+        if (job.status === "error") throw new Error(job.message || "Task failed");
+        await new Promise((r) => setTimeout(r, 900));
+      }
+    }
+
+    // Step 1: Load Document
+    $("inspectBtn").addEventListener("click", async () => {
+      const urlOrId = $("urlInput").value.trim();
+      if (!urlOrId) return;
+      $("inspectBtn").disabled = true;
+      showStatus($("inspectStatus"), "Loading document metadata from EAIS...");
+      try {
+        const res = await fetch("/api/inspect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url_or_id: urlOrId }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load document");
+
+        state.doc = data;
+        state.bookLabels = {};
+        state.outlineNotes = {};
+        state.searchableText = {};
+        state.genRows = [];
+
+        $("metaTitle").textContent = data.title;
+        $("metaRef").textContent = [data.fond, data.series, data.file_num].filter(Boolean).join("-") || data.inventory_id;
+        $("metaPages").textContent = `${data.total_pages} scans`;
+        $("metaDeclared").textContent = data.declared_volumes || "N/A";
+        $("metaRes").textContent = data.sample_resolution || "Full";
+        $("previewNum").max = data.total_pages;
+
+        const defaultRange = data.total_pages > 15 ? "1-15" : "all";
+        $("ocrRangeInput").value = defaultRange;
+        $("genRangeInput").value = defaultRange;
+
+        $("docInfo").classList.remove("hidden");
+        $("stepPages").classList.remove("hidden");
+        $("stepOcr").classList.remove("hidden");
+        $("stepGenealogy").classList.remove("hidden");
+        $("stepBuild").classList.remove("hidden");
+        $("mappingPanel").classList.add("hidden");
+        $("genResultsPanel").classList.add("hidden");
+        $("downloadLink").classList.add("hidden");
+        showStatus($("inspectStatus"), `Loaded ${data.total_pages} pages ready for download.`, "ok");
+      } catch (err) {
+        showStatus($("inspectStatus"), err.message, "error");
+      } finally {
+        $("inspectBtn").disabled = false;
+      }
+    });
+
+    // Presets
+    document.querySelectorAll(".chip[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".chip[data-preset]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = btn.dataset.preset;
+        if (p === "all") $("pagesInput").value = "all";
+        if (p === "single") $("pagesInput").value = String(state.previewPage || 1);
+        if (p === "range") $("pagesInput").value = "1-10";
+      });
+    });
+
+    // Preview Thumbnail
+    function loadPreview(pageNum) {
+      if (!state.doc) return;
+      const clamped = Math.max(1, Math.min(state.doc.total_pages, Number(pageNum) || 1));
+      state.previewPage = clamped;
+      $("previewNum").value = clamped;
+      $("previewImg").src = `/api/thumb/${state.doc.inventory_id}/${clamped}`;
+      const bLbl = state.bookLabels[clamped];
+      $("previewCaption").textContent = bLbl
+        ? `EAIS ${clamped} / ${state.doc.total_pages}  •  Book p. ${bLbl}`
+        : `EAIS ${clamped} / ${state.doc.total_pages}`;
+      $("previewBox").classList.remove("hidden");
+      $("previewBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    $("previewBtn").addEventListener("click", () => loadPreview($("previewNum").value));
+    $("prevThumbBtn").addEventListener("click", () => loadPreview(state.previewPage - 1));
+    $("nextThumbBtn").addEventListener("click", () => loadPreview(state.previewPage + 1));
+
+    // Mapping Table
+    function renderMappingTable(rows) {
+      const tbody = $("mappingBody");
+      tbody.innerHTML = "";
+      for (const r of rows) {
+        if (r.book_page) state.bookLabels[r.eais_page] = String(r.book_page);
+        const tr = document.createElement("tr");
+        const tdEais = document.createElement("td");
+        tdEais.textContent = r.eais_page;
+
+        const tdBook = document.createElement("td");
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = r.book_page || "";
+        inp.placeholder = "—";
+        inp.addEventListener("input", () => {
+          const val = inp.value.trim();
+          if (val) state.bookLabels[r.eais_page] = val;
+          else delete state.bookLabels[r.eais_page];
+        });
+        tdBook.appendChild(inp);
+
+        const tdSrc = document.createElement("td");
+        tdSrc.textContent = r.source;
+        tr.append(tdEais, tdBook, tdSrc);
+        tbody.appendChild(tr);
+      }
+      $("mappingPanel").classList.remove("hidden");
+    }
+
+    $("runOcrBtn").addEventListener("click", async () => {
+      if (!state.doc) return;
+      $("runOcrBtn").disabled = true;
+      showStatus($("ocrStatus"), "Starting OCR scan...");
+      try {
+        const res = await fetch("/api/ocr", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url_or_id: state.doc.inventory_id,
+            pages: $("ocrRangeInput").value.trim() || "all",
+            engine: "auto",
+            gemini_key: $("geminiKeyInput").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not start OCR");
+        const job = await pollJob(data.job_id, $("ocrProgress"), $("ocrStatus"));
+        const ocr = job.ocr_result;
+        showStatus(
+          $("ocrStatus"),
+          `OCR (${ocr.engine_used}): ${ocr.summary.ocr_confirmed} confirmed, ${ocr.summary.inferred} inferred.`,
+          "ok"
+        );
+        renderMappingTable(ocr.results);
+      } catch (err) {
+        showStatus($("ocrStatus"), err.message, "error");
+      } finally {
+        $("runOcrBtn").disabled = false;
+      }
+    });
+
+    $("applyOffsetBtn").addEventListener("click", () => {
+      if (!state.doc) return;
+      const offset = parseInt($("offsetInput").value, 10);
+      if (Number.isNaN(offset)) return;
+      const rows = [];
+      for (let i = 1; i <= state.doc.total_pages; i++) {
+        const b = i - offset;
+        rows.push({
+          eais_page: i,
+          book_page: b >= 1 ? String(b) : null,
+          source: b >= 1 ? "offset" : "unnumbered",
+        });
+      }
+      renderMappingTable(rows);
+      showStatus($("ocrStatus"), `Applied offset (Book = EAIS - ${offset}) across ${state.doc.total_pages} pages.`, "ok");
+    });
+
+    $("selectByBookBtn").addEventListener("click", () => {
+      const spec = $("bookRangeInput").value.trim();
+      const m = spec.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if (!m) {
+        showStatus($("ocrStatus"), "Enter a book page like '5' or range like '3-10'.", "error");
+        return;
+      }
+      const start = parseInt(m[1], 10);
+      const end = m[2] ? parseInt(m[2], 10) : start;
+      const matched = Object.entries(state.bookLabels)
+        .filter(([, b]) => {
+          const n = parseInt(b, 10);
+          return !Number.isNaN(n) && n >= Math.min(start, end) && n <= Math.max(start, end);
+        })
+        .map(([e]) => Number(e))
+        .sort((a, b) => a - b);
+
+      if (!matched.length) {
+        showStatus($("ocrStatus"), `No mapped EAIS pages found for book page(s) ${spec}.`, "error");
+        return;
+      }
+      $("pagesInput").value = matched.join(",");
+      showStatus($("ocrStatus"), `Selected EAIS scans [${matched[0]}..${matched[matched.length - 1]}] (${matched.length} pages).`, "ok");
+    });
+
+    // Step 4: Genealogy AI Indexer
+    function renderGenealogyTable() {
+      const q = normalizeSearch($("genFilterInput").value.trim());
+      const yr = $("genYearFilter").value;
+      const head = $("genTableHead");
+      const body = $("genTableBody");
+      body.innerHTML = "";
+      const matchedPages = new Set();
+
+      if (state.genMode === "detailed") {
+        head.innerHTML = "<tr><th>Page</th><th>Year / Type</th><th>Person &amp; Parents</th><th>Village</th></tr>";
+        for (const r of state.genRows) {
+          if (yr && r.year !== yr) continue;
+          const hay = normalizeSearch(`${r.search_key} ${r.person_name} ${r.surname} ${r.parents} ${r.village} ${r.year}`);
+          if (q && !hay.includes(q)) continue;
+          matchedPages.add(r.eais_page);
+
+          const tr = document.createElement("tr");
+          const tdPage = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-secondary mini-btn";
+          btn.textContent = r.book_page ? `EAIS ${r.eais_page} (p.${r.book_page})` : `EAIS ${r.eais_page}`;
+          btn.addEventListener("click", () => loadPreview(r.eais_page));
+          tdPage.appendChild(btn);
+
+          const tdYr = document.createElement("td");
+          tdYr.textContent = [r.year, r.event_type, r.act_no ? `#${r.act_no}` : ""].filter(Boolean).join(" • ");
+
+          const tdPer = document.createElement("td");
+          tdPer.innerHTML = `<b>${r.person_name || r.surname || "—"}</b><br><span style="color:var(--muted)">${r.parents || ""}</span>`;
+
+          const tdVil = document.createElement("td");
+          tdVil.textContent = r.village || "—";
+
+          tr.append(tdPage, tdYr, tdPer, tdVil);
+          body.appendChild(tr);
+        }
+      } else {
+        head.innerHTML = "<tr><th>Page</th><th>Years &amp; Lang</th><th>Villages</th><th>Surnames / Notes</th></tr>";
+        for (const r of state.genRows) {
+          if (yr && !(r.years || []).includes(yr)) continue;
+          const hay = normalizeSearch(`${r.search_key} ${(r.villages || []).join(" ")} ${(r.surnames || []).join(" ")} ${(r.years || []).join(" ")} ${r.summary}`);
+          if (q && !hay.includes(q)) continue;
+          matchedPages.add(r.eais_page);
+
+          const tr = document.createElement("tr");
+          const tdPage = document.createElement("td");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-secondary mini-btn";
+          btn.textContent = r.book_page ? `EAIS ${r.eais_page} (p.${r.book_page})` : `EAIS ${r.eais_page}`;
+          btn.addEventListener("click", () => loadPreview(r.eais_page));
+          tdPage.appendChild(btn);
+          if (r.is_index) {
+            const b = document.createElement("div");
+            b.innerHTML = '<span class="badge idx">Index Page</span>';
+            tdPage.appendChild(b);
+          }
+
+          const tdYr = document.createElement("td");
+          tdYr.textContent = `${(r.years || []).join(", ") || "—"} (${r.language || "?"})`;
+
+          const tdVil = document.createElement("td");
+          tdVil.textContent = (r.villages || []).join(", ") || "—";
+
+          const tdSur = document.createElement("td");
+          tdSur.textContent = (r.surnames || []).join(", ") || r.summary || "—";
+
+          tr.append(tdPage, tdYr, tdVil, tdSur);
+          body.appendChild(tr);
+        }
+      }
+      state.genFilteredPages = Array.from(matchedPages).sort((a, b) => a - b);
+    }
+
+    $("runGenBtn").addEventListener("click", async () => {
+      if (!state.doc) return;
+      $("runGenBtn").disabled = true;
+      showStatus($("genStatus"), "Starting multilingual genealogy scan...");
+      try {
+        const provider = $("genProviderSelect").value;
+        const customModel = $("altModelInput").value.trim();
+        const model = customModel || $("genModelSelect").value;
+        const apiKey = $("providerKeyInput").value.trim();
+        const res = await fetch("/api/genealogy/scan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url_or_id: state.doc.inventory_id,
+            pages: $("genRangeInput").value.trim() || "1-15",
+            sample_step: Number($("genSampleSelect").value) || 1,
+            batch_size: Number($("genBatchSelect").value) || 2,
+            force_refresh: $("forceRescanCheck").checked,
+            mode: $("genModeSelect").value,
+            provider,
+            base_url: $("altBaseUrlInput").value.trim(),
+            model,
+            api_key: apiKey,
+            gemini_key: $("geminiKeyInput").value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not start indexing");
+
+        const job = await pollJob(data.job_id, $("genProgress"), $("genStatus"));
+        state.genMode = job.genealogy_mode;
+        state.genRows = job.genealogy_rows || [];
+
+        // Populate book labels, PDF bookmark notes, searchable text & year filter
+        const yearsSet = new Set();
+        const textBuckets = {};
+        const noteBuckets = {};
+        for (const r of state.genRows) {
+          if (r.book_page && !state.bookLabels[r.eais_page]) {
+            state.bookLabels[r.eais_page] = String(r.book_page);
+          }
+          if (state.genMode === "detailed") {
+            if (r.year) yearsSet.add(r.year);
+            textBuckets[r.eais_page] = (textBuckets[r.eais_page] || "") + ` ${r.year} ${r.person_name} ${r.surname} ${r.parents} ${r.village} ${r.search_key}`;
+            noteBuckets[r.eais_page] = noteBuckets[r.eais_page] || [r.year, r.village].filter(Boolean).join(" | ");
+          } else {
+            for (const y of r.years || []) yearsSet.add(y);
+            const yrStr = (r.years || []).join(",");
+            const vilStr = (r.villages || []).slice(0, 3).join(", ");
+            noteBuckets[r.eais_page] = [yrStr, vilStr, r.is_index ? "INDEX" : ""].filter(Boolean).join(" | ");
+            textBuckets[r.eais_page] = `${yrStr} ${(r.villages || []).join(" ")} ${(r.surnames || []).join(" ")} ${r.search_key}`;
+          }
+        }
+        Object.assign(state.outlineNotes, noteBuckets);
+        Object.assign(state.searchableText, textBuckets);
+
+        const yf = $("genYearFilter");
+        yf.innerHTML = '<option value="">All Years</option>';
+        for (const y of Array.from(yearsSet).sort()) {
+          const opt = document.createElement("option");
+          opt.value = y;
+          opt.textContent = y;
+          yf.appendChild(opt);
+        }
+
+        $("genResultsPanel").classList.remove("hidden");
+        renderGenealogyTable();
+        showStatus($("genStatus"), `${job.message}. Searchable text & bookmarks will be embedded in your PDF.`, "ok");
+      } catch (err) {
+        showStatus($("genStatus"), err.message, "error");
+      } finally {
+        $("runGenBtn").disabled = false;
+      }
+    });
+
+    $("genFilterInput").addEventListener("input", renderGenealogyTable);
+    $("genYearFilter").addEventListener("change", renderGenealogyTable);
+
+    $("genSelectMatchBtn").addEventListener("click", () => {
+      if (!state.genFilteredPages.length) {
+        showStatus($("genStatus"), "No matching pages in current filter.", "error");
+        return;
+      }
+      $("pagesInput").value = state.genFilteredPages.join(",");
+      showStatus($("genStatus"), `Selected ${state.genFilteredPages.length} matching EAIS page(s) in Step 2.`, "ok");
+    });
+
+    $("genExportCsvBtn").addEventListener("click", () => {
+      if (!state.genRows.length) return;
+      const keys = Object.keys(state.genRows[0]);
+      const esc = (v) => `"${String(Array.isArray(v) ? v.join("; ") : (v ?? "")).replace(/"/g, '""')}"`;
+      const lines = [keys.join(","), ...state.genRows.map((r) => keys.map((k) => esc(r[k])).join(","))];
+      const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.doc ? state.doc.suggested_name : "eais"}_index.csv`;
+      a.click();
+    });
+
+    $("genExportTxtBtn").addEventListener("click", () => {
+      if (!state.genRows.length) return;
+      const lines = [];
+      for (const r of state.genRows) {
+        if (state.genMode === "detailed") {
+          const who = [r.surname, r.person_name].filter(Boolean).join(" — ");
+          lines.push(`${who} | ${r.year || "?"} | ${r.village || ""} | Book p.${r.book_page || "?"} (EAIS ${r.eais_page})`);
+        } else {
+          const names = (r.surnames || []).join(", ");
+          lines.push(`EAIS ${r.eais_page} (Book p.${r.book_page || "?"}) [${(r.years || []).join(",")}] ${names}`);
+        }
+      }
+      const blob = new Blob([lines.join("\r\n")], { type: "text/plain;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${state.doc ? state.doc.suggested_name : "eais"}_names.txt`;
+      a.click();
+    });
+
+    // Step 5: Build & Download
+    $("buildBtn").addEventListener("click", async () => {
+      if (!state.doc) return;
+      $("buildBtn").disabled = true;
+      $("downloadLink").classList.add("hidden");
+      showStatus($("buildStatus"), "Preparing download job...");
+      try {
+        const res = await fetch("/api/build", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            url_or_id: state.doc.inventory_id,
+            pages: $("pagesInput").value.trim() || "all",
+            format: $("formatSelect").value,
+            stamp_labels: $("stampCheck").checked,
+            crop_borders: $("cropCheck").checked,
+            split_spreads: $("splitSelect").value,
+            enhance_contrast: $("enhanceCheck").checked,
+            prepend_index: $("prependIndexCheck").checked,
+            index_mode: state.genMode,
+            index_rows: state.genRows,
+            book_labels: state.bookLabels,
+            outline_notes: state.outlineNotes,
+            searchable_text: state.searchableText,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not start build");
+
+        const job = await pollJob(data.job_id, $("buildProgress"), $("buildStatus"));
+        showStatus($("buildStatus"), `Ready: ${job.filename}`, "ok");
+        const link = $("downloadLink");
+        link.href = job.download_url;
+        link.download = job.filename;
+        link.textContent = `Download ${job.filename}`;
+        link.classList.remove("hidden");
+      } catch (err) {
+        showStatus($("buildStatus"), err.message, "error");
+      } finally {
+        $("buildBtn").disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
